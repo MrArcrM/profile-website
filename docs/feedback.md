@@ -1,5 +1,12 @@
 # 交接记录
 
+## PRD-6 · 上线与 GitHub Actions
+
+- [正式主页](https://profile.olugei.xyz/) 和 [API](https://profile.olugei.xyz/api/homepage) 已上线。按用户确认修正域名并保留示例邮箱。Nginx 提供静态页和反向代理，HTTP 跳转到 HTTPS，Certbot 续期演练成功。服务器 8000 已被其他服务使用，FastAPI 由 systemd 托管，监听 127.0.0.1:8001。
+- PostgreSQL 已执行 001_homepage，核对 1 份资料、8 个图带条目、5 项技能、3 个项目和 9 个步骤。生产服务账号只读，迁移账号独立。生产库采用本机 peer 认证。
+- 先手动发布并核对公网响应，再配置 GitHub Actions。[首次 main 推送](https://github.com/MrArcrM/profile-website/actions/runs/51729139501)完成发布与公网版本校验。专用密钥拒绝普通 SSH 命令。[部署与恢复说明](../deploy/README.md)包含更新流程和恢复方式。
+- Chrome 验证 1440px 和 390px 视口下的项目弹窗、邮箱和桌面头像跟随，未发现资源加载错误。移动端使用浏览器模拟。联系邮箱仍为示例，参考素材的正式使用范围待确认。
+
 ## PRD-5 · 本地前后端联调与测试
 
 - 新增[本地联调测试](../src/backend/README.md#本地前后端联调)。在独立 PostgreSQL schema 修改主页数据，通过实际 FastAPI 和 Next.js 服务，在 Chrome 的 1440px、390px 视口核对页面字段、顺序及三个项目的详情与弹窗。浏览器等待客户端交互初始化后再点击。
