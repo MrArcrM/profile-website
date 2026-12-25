@@ -53,6 +53,8 @@
 + 域名：profile.olugey.xyz
 + https 证书与自动续期：Let's Encrypt + certbot
 
+## 服务器项目目录
++ /home/profile-website
 
 ## 服务器前端部署目录
 + /home/profile-website/src/frontend/out
