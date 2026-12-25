@@ -19,6 +19,15 @@
 + 每个页面设计 Desktop（1440px）和 Mobile（768px）两套 UI，切换断点为 768px
 + Desktop 和 Mobile 都支持响应式
 
+## Dify Agent（PRD-12）
+
+在「AI 智能客服」[桌面稿](https://www.figma.com/design/0S35VLKUsNCTTiYuQjURMM/个人网站?node-id=23-586)和[移动稿](https://www.figma.com/design/0S35VLKUsNCTTiYuQjURMM/个人网站?node-id=23-645)上叠加 Dify 原生组件。仅在独立详情页 `/projects/pet-store-support/` 加载。主页、画廊（含聚焦、列表和下滚正文）及其他项目均不显示。
+
+| 状态 | 桌面 | 移动 |
+| --- | --- | --- |
+| 收起 | 右下角固定 48px 圆形按钮，背景 `#1C64F2`，白色聊天图标 | 同桌面，滚动阅读时保持可见 |
+| 展开 | 按钮上方显示 24rem × 40rem 聊天窗，图标切换为关闭 | 受可见视口限制，左右至少留 1rem，保留关闭入口 |
+
 ## 项目详情页（PRD-7）
 
 ### V2 · 共享项目画廊

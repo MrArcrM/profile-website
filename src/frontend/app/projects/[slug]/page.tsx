@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { loadProject, loadProjects } from "../data";
 import { galleryUrl } from "../links";
+import { DifyChatbot } from "./dify-chatbot";
 import { Reading } from "../reading";
 import s from "../projects.module.css";
 
@@ -41,6 +42,7 @@ export default async function Detail(props: Props) {
         </div>
       </header>
       <Reading project={project} next={next} />
+      {project.slug === "pet-store-support" && <DifyChatbot />}
     </main>
   );
 }

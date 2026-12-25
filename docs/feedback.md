@@ -1,5 +1,11 @@
 # 交接记录
 
+## PRD-12 · Dify Agent 接入
+
+- 按用户确认，仅[AI 智能客服独立详情页](https://profile.olugei.xyz/projects/pet-store-support/)加载 `ai-pet-shop`。主页、画廊内的同一项目和其他详情页均不加载。沿用[双端详情设计](UI.md#dify-agentprd-12)，聊天窗默认 24rem × 40rem，随小屏收窄，滚动时固定在视口内。
+- 静态构建、类型和格式检查、23 项既有浏览器测试及 [3 项 Dify 测试](../src/frontend/tests/dify.spec.ts)通过。验证了脚本加载范围、断网时仍能阅读和翻页、键盘开关、返回画廊和小屏边界。另用 Chrome 模拟触摸，向 Agent 发送一条测试问题并收到宠物店客服回复。未测真机和 Safari。
+- Dify 直接处理对话。本站不传入用户资料或会话 ID，无需新增数据库表和 API。更改项目地址时需同步更新详情页的 slug 判断。
+
 ## PRD-11 · 项目画廊和详情上线
 
 - [功能提交 ec0c9a4](https://github.com/MrArcrM/profile-website/commit/ec0c9a423ca2784e4a0fb7dd45f98a53684e7cfa)已推送至 main。[GitHub Actions](https://github.com/MrArcrM/profile-website/actions/runs/51740739306) 成功执行生产迁移 `002_project_details`、静态构建、版本切换和后端重启。服务启动期间首次探测尚未就绪，脚本自动重试后通过。

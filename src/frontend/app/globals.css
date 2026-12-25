@@ -5,6 +5,17 @@
   --curve: 60px;
   color-scheme: dark;
 }
+#dify-chatbot-bubble-button {
+  background-color: #1c64f2 !important;
+}
+#dify-chatbot-bubble-window {
+  /* Keep the panel with its launcher on long pages and allow Dify's expand action. */
+  position: fixed !important;
+  min-width: min(24rem, 100vw - 2rem) !important;
+  min-height: min(40rem, 100dvh - 6rem) !important;
+  max-width: min(40rem, 100vw - 2rem) !important;
+  max-height: calc(100dvh - 6rem) !important;
+}
 * {
   box-sizing: border-box;
 }

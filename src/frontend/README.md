@@ -24,6 +24,12 @@
 
 [room.ts](app/projects/room.ts) 使用 Three.js 绘制弧形回廊，画作复用主页的 `public/design/projects.png`。画廊按需加载渲染模块。开启减少动态效果或 WebGL 不可用时，改用 `public/design/projects/` 里的 Figma 透视图和独立点击区域。执行 `npm test -- tests/projects.spec.ts` 可单独回归项目页。
 
+## Dify Agent（PRD-12）
+
+只有[AI 智能客服独立详情页](http://127.0.0.1:4186/projects/pet-store-support/)加载 Dify 的 `ai-pet-shop`。嵌入标识在 `app/projects/[slug]/dify-chatbot.tsx`，页面按 `pet-store-support` 判断，修改项目地址时需同步更新。浏览器直接连接 Dify，本站 API 和数据库不处理对话。
+
+构建后运行 `npm test -- tests/dify.spec.ts` 检查加载范围和脚本失败时的阅读、翻页。运行 `DIFY_TEST_URL=http://127.0.0.1:4186 npm test -- tests/dify.spec.ts` 还会连接 Dify 验证真实聊天窗口，测试不会发送消息。将地址换成生产站点即可复测线上版本。
+
 ## 内容与素材
 
 布局依据 [Figma 主页 V2 和项目画廊](../../docs/UI.md)。页尾邮箱为简历示例地址。
