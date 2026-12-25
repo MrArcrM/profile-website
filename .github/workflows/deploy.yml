@@ -1,0 +1,47 @@
+name: Deploy profile website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-website-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Send source and build the release on the server
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.PROFILE_HOST }}
+          DEPLOY_KEY: ${{ secrets.PROFILE_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.PROFILE_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/profile-key"
+          known="$RUNNER_TEMP/profile-known-hosts"
+          trap 'unlink "$key"; unlink "$known"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$known"
+          unset DEPLOY_KEY KNOWN_HOSTS
+          git archive --format=tar.gz "$GITHUB_SHA" src/backend src/frontend src/shared |
+            ssh -F /dev/null -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$known" \
+              -o ConnectTimeout=20 -o ServerAliveInterval=15 \
+              "profile-deploy@$DEPLOY_HOST" "deploy $GITHUB_SHA"
+
+      - name: Verify the public revision, homepage and project API
+        run: deploy/verify "$GITHUB_SHA"

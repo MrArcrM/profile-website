@@ -1,0 +1,75 @@
+#!/bin/bash
+# Installed as /usr/local/bin/profile-release. The SSH key can invoke only this command.
+set -euo pipefail
+umask 022
+export PATH=/usr/local/bin:/usr/bin:/bin
+[[ $(id -un) == profile-deploy ]]
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^deploy\ ([0-9a-f]{40})$ ]] || exit 64
+sha=${BASH_REMATCH[1]}
+base=/home/profile-website
+cd "$base"
+exec 9>"$base/.deploy.lock"
+flock -w 600 9
+previous=$(readlink "$base/src" || true)
+release=$(mktemp -d "$base/releases/$sha.XXXXXXXX")
+chmod 755 "$release"
+preview=
+switched=no
+switch_to() {
+    ln -s "$1" "$release/link"
+    mv -Tf "$release/link" "$base/src"
+}
+restart() {
+    sudo -n /usr/bin/systemctl restart profile-website-backend.service
+}
+cleanup() {
+    status=$?
+    set +e
+    if [[ -n "$preview" ]]; then kill "$preview"; wait "$preview"; fi
+    if (( status != 0 )); then
+        if [[ $switched == yes && -n $previous ]]; then
+            echo 'Restoring the previous release' >&2
+            switch_to "$previous" && restart
+        fi
+        if [[ $(readlink "$base/src") != "$release/src" ]]; then rm -rf -- "$release"; fi
+    fi
+    exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+
+tar -xzf - --no-same-owner --no-same-permissions -C "$release"
+cd "$release/src/backend"
+export APP_ENV=production DATABASE_URL='postgresql:///profile?host=/var/run/postgresql'
+python3.15 -m venv .venv
+.venv/bin/python -m pip install --disable-pip-version-check -q -r requirements.txt
+# The CLI's default localhost check does not recognize PostgreSQL Unix sockets.
+.venv/bin/python migrate.py --allow-remote
+.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 18081 9>&- &
+preview=$!
+export HOMEPAGE_API_BASE_URL=http://127.0.0.1:18081
+curl --retry 12 --retry-delay 1 --retry-connrefused --max-time 8 -fsS "$HOMEPAGE_API_BASE_URL/api/homepage" > "$release/homepage.json"
+kill -0 "$preview"
+cd "$release/src/frontend"
+export NEXT_TELEMETRY_DISABLED=1
+npm ci --no-audit --no-fund
+npm run typecheck
+npm run build
+test -s out/index.html
+kill "$preview"
+wait "$preview" || [[ $? == 143 ]]
+preview=
+rm -rf node_modules .next
+echo "$sha" > out/revision.txt
+switch_to "$release/src"
+switched=yes
+restart
+curl --retry 15 --retry-delay 1 --retry-connrefused --max-time 8 -fsS http://127.0.0.1:8001/api/homepage | cmp - "$release/homepage.json"
+rm "$release/homepage.json"
+switched=no
+echo "Deployed $sha"
+# Keep the active and previous release. Never follow symlinks during cleanup.
+for old in "$base"/releases/*; do
+    [[ -d $old && ! -L $old && $old/src != "$previous" && $old != "$release" ]] || continue
+    [[ $(basename "$old") =~ ^[0-9a-f]{40}\.[a-zA-Z0-9]{8}$ ]] && rm -rf -- "$old"
+done

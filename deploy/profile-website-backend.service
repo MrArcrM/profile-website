@@ -1,0 +1,25 @@
+[Unit]
+Description=Profile website FastAPI
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=profile-website
+Group=profile-website
+WorkingDirectory=/home/profile-website/src/backend
+Environment="APP_ENV=production"
+Environment="DATABASE_URL=postgresql:///profile?host=/var/run/postgresql"
+Environment="ALLOWED_ORIGINS=https://profile.olugei.xyz"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+ExecStart=/home/profile-website/src/backend/.venv/bin/fastapi run server.py --host 127.0.0.1 --port 8001
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

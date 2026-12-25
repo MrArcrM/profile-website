@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+origin=https://profile.olugei.xyz
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+fetch() {
+    curl --fail --silent --show-error --retry 3 --max-time 25 "$origin/$1" -o "$work/$2"
+}
+fetch revision.txt revision
+[[ $(cat "$work/revision") == "$1" ]]
+fetch '' page
+fetch api/homepage homepage.json
+slug=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["projects"][0]["slug"])' < "$work/homepage.json")
+fetch "api/projects/$slug" project.json
+python3 - "$work" <<'PY'
+import html
+import json
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+page = (root / "page").read_text()
+data = json.loads((root / "homepage.json").read_bytes())
+project = json.loads((root / "project.json").read_bytes())
+assert project in data["projects"]
+assert "mailto:" + html.escape(data["profile"]["email"]) in page
+assert all(html.escape(p["name"]) in page for p in data["projects"])
+print("HTTPS homepage and API match")
+PY

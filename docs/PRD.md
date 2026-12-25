@@ -7,6 +7,7 @@
 | ✅ Done | 3 | 主页前端 | 按 Figma V2 实现响应式主页与交互头像 | [静态前端](../src/frontend/README.md)通过 13 项测试。项目摘要在页内打开，暂不上线，邮箱为示例。 |
 | ✅ Done | 4 | 主页数据库与 API | 按主页建立 PostgreSQL 表结构并提供 FastAPI 接口 | [本地迁移与只读 API](../src/backend/README.md) 已联调，8 项后端测试和 13 项浏览器测试通过。静态页更新需重建，暂未上线。 |
 | ✅ Done | 5 | 本地前后端联调与测试 | 验证 PostgreSQL、FastAPI 和主页的完整数据流及异常恢复 | [2 项联调](../src/backend/README.md#本地前后端联调)、8 项后端测试和 13 项浏览器回归通过。修复重复构建复用旧数据，未上线。 |
+| 🔥 InProgress | 6 | 服务器与自动部署 | 上线主页及 API，配置 GitHub Actions | [公网首页](https://profile.olugei.xyz/) 与 API 已上线，证书续期演练通过，正在验证自动部署 |
 
 
 ## 项目需求说明
