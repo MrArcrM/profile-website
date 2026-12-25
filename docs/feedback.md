@@ -1,5 +1,12 @@
 # 交接记录
 
+## PRD-4 · 主页数据库与 API
+
+- 本地 PostgreSQL 的 `profile` 库已完成[迁移](../src/backend/migrations/001_homepage.sql)。初始化 1 份个人资料、8 个图带条目、5 项技能、3 个项目和 9 个步骤。重复执行迁移会保留后续编辑。
+- [FastAPI](../src/backend/README.md) 提供 `GET /api/homepage` 和 `GET /api/projects/{slug}`，仅开放读取。开发预览和指定 API 的静态构建均已联调。图片、交互头像和视频继续由前端提供。
+- 接口内容与原主页快照一致。8 项后端测试、Ruff、TypeScript 检查、Next.js 静态构建和 13 项 Chrome 测试通过。已验证未知项目返回 404 和跨域来源限制。
+- 更新数据库后，需按[前端说明](../src/frontend/README.md)指定 `HOMEPAGE_API_BASE_URL` 重新构建静态页。未迁移远程数据库或上线。联系邮箱仍为示例地址。
+
 ## PRD-3 · 主页前端
 
 - [前端代码和运行说明](../src/frontend/README.md)。实现 V2 双端布局、页内导航、双排灵感图带、逐字显现、技能区和项目堆叠。项目按钮打开摘要，不新增详情路由、数据库或 API。
