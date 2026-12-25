@@ -1,0 +1,8 @@
+docs/server.md
+
+out/
+
+__pycache__/
+
+.env*
+!.env.example
