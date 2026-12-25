@@ -1,5 +1,11 @@
 # 交接记录
 
+## PRD-11 · 项目画廊和详情上线
+
+- [功能提交 ec0c9a4](https://github.com/MrArcrM/profile-website/commit/ec0c9a423ca2784e4a0fb7dd45f98a53684e7cfa)已推送至 main。[GitHub Actions](https://github.com/MrArcrM/profile-website/actions/runs/51740739306) 成功执行生产迁移 `002_project_details`、静态构建、版本切换和后端重启。服务启动期间首次探测尚未就绪，脚本自动重试后通过。
+- [公网验收脚本](../deploy/verify)核对版本、主页入口、[画廊](https://profile.olugei.xyz/projects/)、[列表接口](https://profile.olugei.xyz/api/projects)、三个项目的摘要与详情接口、正文及返回和翻页链接。后续 main 发布会自动执行同样的检查。
+- 线上 Chrome 通过 5 项浏览器测试，覆盖三个主页入口、画作聚焦、横拖与键盘切换、纵向阅读、独立详情、循环翻页、列表、返回，以及 390px 和 1440px 布局。触摸使用浏览器模拟，未测真机和 Safari。生产数据更新后仍需重建静态页面。
+
 ## PRD-10 · 项目详情页前后端联调与测试
 
 - [开发预览](http://127.0.0.1:3000/projects/)的回廊、列表和下滚正文读取项目列表接口，独立页并行读取单项详情和主页项目顺序。开发时请求失败会整页回退到共享快照。指定 API 构建时接口错误或三幅画作对应的项目不完整会中止构建。
