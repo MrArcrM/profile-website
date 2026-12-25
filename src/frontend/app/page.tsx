@@ -5,6 +5,9 @@ import ProjectButton from "./project-button";
 import { Fragment } from "react";
 import { loadHomepage, type Homepage } from "./homepage";
 
+// Keep static export while fetching fresh API data on each build.
+export const dynamic = "force-static";
+
 function Lines({ lines }: { lines: string[] }) {
   return lines.map((line, i) => (
     <Fragment key={i}>

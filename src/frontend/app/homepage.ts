@@ -11,6 +11,7 @@ export async function loadHomepage(): Promise<Homepage> {
 
   try {
     const response = await fetch(new URL("/api/homepage", origin), {
+      cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok)
