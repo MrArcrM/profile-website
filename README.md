@@ -2,13 +2,13 @@
 
 [在线访问](https://profile.olugei.xyz/) · [UI 设计](docs/UI.md) · [技术架构](docs/ARCHITECTURE.md) · [部署说明](deploy/README.md)
 
-主页展示许嘉禾的个人简介、技能和 AI 产品作品。访客可以与头像互动，也可以点击「查看项目」阅读项目摘要。
+主页展示许嘉禾的个人简介、技能和 AI 产品作品。点击「查看项目」进入[项目画廊](https://profile.olugei.xyz/projects/)，可以横向切换作品、下滚阅读，或打开独立详情页。
 
 前端使用 Next.js 和 TypeScript，后端使用 FastAPI 和 PostgreSQL 16。
 
 ## 本地预览
 
-使用 Node.js 26.7.0，在仓库根目录执行以下命令。默认读取[主页数据快照](src/shared/homepage.json)，无需启动后端。
+使用 Node.js 26.7.0，在仓库根目录执行以下命令。未配置 API 时读取[主页快照](src/shared/homepage.json)和[详情快照](src/shared/project-details.json)，无需启动后端。
 
 ```sh
 cd src/frontend

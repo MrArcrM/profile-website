@@ -1,36 +1,11 @@
 import json
-from uuid import uuid4
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
-from psycopg import sql
 
 import server
-from database import connect
 from migrate import SEED, is_local, migrate
-
-
-@pytest.fixture
-def db():
-    if not is_local(server.database_url):
-        pytest.fail("Tests require a local PostgreSQL database")
-    with connect(server.database_url) as conn, conn.transaction(force_rollback=True):
-        schema = sql.Identifier("test_homepage_" + uuid4().hex)
-        conn.execute(sql.SQL("CREATE SCHEMA {}").format(schema))
-        conn.execute(sql.SQL("SET LOCAL search_path TO {}").format(schema))
-        assert "001_homepage" in migrate(conn)
-        yield conn
-
-
-@pytest.fixture
-def client(db):
-    server.app.dependency_overrides[server.get_db] = lambda: db
-    try:
-        with TestClient(server.app) as api:
-            yield api
-    finally:
-        server.app.dependency_overrides.clear()
 
 
 def test_homepage_matches_frontend(client):
@@ -66,13 +41,16 @@ def test_uninitialized(db, client):
     assert client.get("/api/homepage").status_code == 503
 
 
-def test_database_unavailable(monkeypatch):
+@pytest.mark.parametrize(
+    "path", ["/api/homepage", "/api/projects", "/api/projects/job-assistant/detail"]
+)
+def test_database_unavailable(monkeypatch, path):
     def unavailable(_url):
         raise psycopg.OperationalError("private connection details")
 
     monkeypatch.setattr(server, "connect", unavailable)
     with TestClient(server.app) as api:
-        response = api.get("/api/homepage")
+        response = api.get(path)
         assert response.status_code == 503
         assert "private" not in response.text
 

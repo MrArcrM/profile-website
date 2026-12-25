@@ -1,6 +1,6 @@
 import Portrait from "./portrait/portrait";
 import Motion from "./motion";
-import ProjectButton from "./project-button";
+import { galleryUrl } from "./projects/links";
 
 import { Fragment } from "react";
 import { loadHomepage, type Homepage } from "./homepage";
@@ -157,10 +157,13 @@ function Projects({ projects }: { projects: Homepage["projects"] }) {
                 <p>{project.type}</p>
                 <h3>{project.name}</h3>
               </div>
-              <ProjectButton
-                name={project.name}
-                description={project.description}
-              />
+              <a
+                className="project-button"
+                href={galleryUrl(project.slug)}
+                aria-label={"查看项目：" + project.name}
+              >
+                查看项目
+              </a>
             </header>
             <div className="grid">
               <div className="metric">

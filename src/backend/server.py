@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from database import config, connect
-from models import Homepage, Project
+from models import Homepage, Project, ProjectDetail
 
 database_url, origins = config()
 app = FastAPI(
@@ -26,17 +26,28 @@ def get_db() -> Iterator[psycopg.Connection]:
             conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             yield conn
     except psycopg.Error as exc:
-        raise HTTPException(503, "主页数据暂不可用") from exc
+        raise HTTPException(503, "网站数据暂不可用") from exc
 
 
 Database = Annotated[psycopg.Connection, Depends(get_db)]
 
-PROJECTS = """
-    SELECT p.slug, p.name, p.artwork, p.project_type AS type,
+PROJECT_FIELDS = """
+           p.slug, p.name, p.artwork, p.project_type AS type,
            p.metric_value AS number, p.metric_label AS metric, p.description,
            ARRAY(SELECT label FROM project_steps WHERE project_slug = p.slug
                  ORDER BY position) AS steps
+"""
+PROJECTS = f"SELECT {PROJECT_FIELDS} FROM projects p"
+DETAILS = f"""
+    SELECT {PROJECT_FIELDS},
+           d.period_label AS date, d.question, d.intro, d.tools,
+           d.secondary_value AS second, d.secondary_label AS "secondLabel",
+           d.decision, d.reason,
+           (SELECT jsonb_agg(jsonb_build_object('title', title, 'body', body)
+                             ORDER BY position)
+            FROM project_process WHERE project_slug = p.slug) AS process
     FROM projects p
+    JOIN project_details d ON d.project_slug = p.slug
 """
 
 
@@ -66,7 +77,34 @@ def homepage(conn: Database):
     }
 
 
-@app.get("/api/projects/{slug}", response_model=Project, summary="按标识读取单个项目")
+def check_detail(item: dict) -> dict:
+    if not item["process"] or not item["steps"]:
+        raise HTTPException(503, "项目内容尚未完整初始化")
+    return item
+
+
+@app.get(
+    "/api/projects",
+    response_model=list[ProjectDetail],
+    summary="按画廊顺序读取项目及正文",
+)
+def projects(conn: Database):
+    return [check_detail(row) for row in conn.execute(DETAILS + " ORDER BY p.position")]
+
+
+@app.get(
+    "/api/projects/{slug}/detail",
+    response_model=ProjectDetail,
+    summary="读取单个项目详情",
+)
+def project_detail(slug: str, conn: Database):
+    item = conn.execute(DETAILS + " WHERE p.slug = %s", (slug,)).fetchone()
+    if not item:
+        raise HTTPException(404, "项目详情不存在")
+    return check_detail(item)
+
+
+@app.get("/api/projects/{slug}", response_model=Project, summary="读取单个项目摘要")
 def project(slug: str, conn: Database):
     item = conn.execute(PROJECTS + " WHERE p.slug = %s", (slug,)).fetchone()
     if not item:

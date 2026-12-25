@@ -121,7 +121,7 @@ test("移动触摸与发色循环", async ({ browser }) => {
   expect(errors).toEqual([]);
   await context.close();
 });
-test("滚动时画廊反向移动、项目卡片错位堆叠、项目摘要可关闭", async ({
+test("滚动时画廊反向移动、项目卡片错位堆叠、项目入口对应画廊", async ({
   page,
 }) => {
   await page.goto("/");
@@ -151,10 +151,9 @@ test("滚动时画廊反向移动、项目卡片错位堆叠、项目摘要可�
       Math.abs((await page.locator("#projects").boundingBox())!.y),
     )
     .toBeLessThan(1);
-  await page.getByRole("button", { name: "查看项目：AI 求职助手" }).click();
-  await expect(page.getByRole("dialog")).toContainText("面试复盘");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "查看项目：AI 求职助手" }),
+  ).toHaveAttribute("href", "/projects/?project=job-assistant");
   await page
     .locator(".card-2")
     .evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 160));

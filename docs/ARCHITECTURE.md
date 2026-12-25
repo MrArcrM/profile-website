@@ -41,7 +41,7 @@
 
 **自动化部署**
 
-[GitHub Actions](../.github/workflows/deploy.yml) 在推送到 main 时部署，也可选择 main 手动执行。使用专用受限 SSH 密钥传输当前提交的三个源码目录。服务器在新目录中安装依赖、执行增量迁移、从临时 API 构建静态页，然后切换版本，重启后端并核对返回值。工作流再从公网核对提交版本、主页和项目接口。[部署与恢复说明](../deploy/README.md)。
+[GitHub Actions](../.github/workflows/deploy.yml) 在推送到 main 时部署，也可选择 main 手动执行。使用专用受限 SSH 密钥传输当前提交的三个源码目录。服务器在新目录中安装依赖、执行增量迁移、从临时 API 构建静态页，然后切换版本，重启后端并核对返回值。工作流再从公网核对提交版本、主页、画廊、三个详情页和项目接口。[部署与恢复说明](../deploy/README.md)。
 
 生产 PostgreSQL 使用本机 Unix socket 和 peer 认证。部署账号 profile-deploy 拥有本站表，API 账号 profile-website 只读。端口 8000 已有其他服务使用，本站生产环境使用 8001，本地开发仍使用 8000。
 

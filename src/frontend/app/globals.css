@@ -25,9 +25,6 @@ body {
   font-family: "Noto Sans SC Variable", "PingFang SC", sans-serif;
   overflow-x: clip;
 }
-body:has(dialog[open]) {
-  overflow: hidden;
-}
 a {
   color: inherit;
   text-decoration: none;
@@ -93,13 +90,13 @@ footer a:hover {
   flex: 1;
   min-height: min(53.19vw, calc(100svh - 66px));
 }
-h1 {
+:where(.hero) h1 {
   position: absolute;
   top: 0;
   inset-inline: 0.65%;
   line-height: 0;
 }
-h1 img {
+.hero h1 img {
   width: 100%;
   height: auto;
 }
@@ -247,7 +244,7 @@ h1 img {
 }
 @media (prefers-reduced-motion: no-preference) {
   nav,
-  h1,
+  :where(.hero) h1,
   .intro > div,
   .hero .contact-btn,
   .portrait {
@@ -256,7 +253,7 @@ h1 img {
   nav {
     --rise: -20px;
   }
-  h1 {
+  :where(.hero) h1 {
     --rise: 40px;
     animation-delay: 0.15s;
   }
@@ -302,7 +299,7 @@ h1 img {
   line-height: 22px;
   color: #9ca6ad;
 }
-h2 {
+:where(#about, #skills, #projects, #contact) h2 {
   font-size: clamp(72px, 8.89vw, 128px);
   line-height: 1.28125;
   font-weight: 900;
@@ -541,27 +538,6 @@ h3 {
 .card-2 .poster img {
   top: -103.06%;
 }
-dialog {
-  max-width: min(520px, 90vw);
-  border: 1px solid var(--ice);
-  border-radius: 28px;
-  background: var(--bg);
-  color: var(--ice);
-  padding: 0;
-}
-dialog::backdrop {
-  background: #000b;
-  backdrop-filter: blur(6px);
-}
-dialog article {
-  padding: 32px;
-}
-dialog article p {
-  color: var(--ice);
-  margin: 1.5em 0;
-  line-height: 1.9;
-  font-size: 17px;
-}
 footer {
   padding: 24px 20px 100px;
   text-align: center;
@@ -597,7 +573,7 @@ footer a {
   .stage {
     min-height: 89.58vw;
   }
-  h1 {
+  :where(.hero) h1 {
     top: 0.78vw;
   }
   .portrait {
@@ -656,7 +632,7 @@ footer a {
   #about .cursor {
     width: 17.2%;
   }
-  h2 {
+  :where(#about, #skills, #projects, #contact) h2 {
     font-size: clamp(52px, 16vw, 74px);
     line-height: 1.325;
   }

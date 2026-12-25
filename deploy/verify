@@ -1,29 +1,68 @@
-#!/bin/bash
-set -euo pipefail
-origin=https://profile.olugei.xyz
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-fetch() {
-    curl --fail --silent --show-error --retry 3 --max-time 25 "$origin/$1" -o "$work/$2"
-}
-fetch revision.txt revision
-[[ $(cat "$work/revision") == "$1" ]]
-fetch '' page
-fetch api/homepage homepage.json
-slug=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["projects"][0]["slug"])' < "$work/homepage.json")
-fetch "api/projects/$slug" project.json
-python3 - "$work" <<'PY'
+#!/usr/bin/env python3
+"""Verify the public static export and the production read-only API after a release."""
+
 import html
 import json
+import subprocess
 import sys
-from pathlib import Path
 
-root = Path(sys.argv[1])
-page = (root / "page").read_text()
-data = json.loads((root / "homepage.json").read_bytes())
-project = json.loads((root / "project.json").read_bytes())
-assert project in data["projects"]
-assert "mailto:" + html.escape(data["profile"]["email"]) in page
-assert all(html.escape(p["name"]) in page for p in data["projects"])
-print("HTTPS homepage and API match")
-PY
+
+def fetch(path):
+    return subprocess.check_output(
+        [
+            "curl",
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--retry",
+            "3",
+            "--max-time",
+            "25",
+            "https://profile.olugei.xyz/" + path,
+        ],
+        encoding="utf-8",
+    )
+
+
+def verify(revision):
+    actual = fetch("revision.txt").strip()
+    if actual != revision:
+        raise SystemExit(f"Expected revision {revision}, got {actual}")
+
+    homepage = html.unescape(fetch(""))
+    gallery = html.unescape(fetch("projects/"))
+    data = json.loads(fetch("api/homepage"))
+    details = json.loads(fetch("api/projects"))
+    summaries = data["projects"]
+    assert "mailto:" + data["profile"]["email"] in homepage, "Homepage email mismatch"
+    assert len(details) == len(summaries) == 3, "Expected three featured projects"
+
+    for index, summary in enumerate(summaries):
+        slug = summary["slug"]
+        path = f"projects/{slug}"
+        detail = details[index]
+        assert json.loads(fetch("api/" + path)) == summary, slug
+        assert all(detail[k] == v for k, v in summary.items()), slug
+        assert json.loads(fetch(f"api/{path}/detail")) == detail, slug
+        assert (
+            summary["name"] in homepage
+            and f'href="/projects/?project={slug}"' in homepage
+        ), slug
+        assert f'href="/{path}/"' in gallery and detail["name"] in gallery, slug
+
+        page = html.unescape(fetch(path + "/"))
+        next_slug = summaries[(index + 1) % len(summaries)]["slug"]
+        assert f'href="/projects/{next_slug}/"' in page, slug
+        assert f'href="/projects/?project={slug}&view=focus"' in page, slug
+        for key in ("name", "question", "intro", "decision", "reason"):
+            assert detail[key] in page, f"{slug} missing {key}"
+        assert detail["process"] and all(
+            step["body"] in page for step in detail["process"]
+        ), slug
+        print(f"Verified /{path}/ and both APIs")
+
+    print(f"Verified homepage, gallery and project details at {actual}")
+
+
+if __name__ == "__main__":
+    verify(sys.argv[1])

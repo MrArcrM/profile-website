@@ -25,4 +25,6 @@
 
 每次部署在 `/home/profile-website/releases` 创建新版本，临时 API 监听本机 18081，前端从该 API 取数。构建成功后原子切换 `/home/profile-website/src` 链接，重启 8001 上的服务，核对主页响应。失败时恢复之前的代码链接并重启。成功后保留当前及上一版。静态内容在构建时确定，修改生产库后可手动重跑工作流刷新。首次迁移后修改仓库快照不会覆盖生产数据。
 
-运行 `deploy/verify "$(git rev-parse HEAD)"` 验证当前提交。排错时在服务器执行 `journalctl -u profile-website-backend -n 60` 并检查 Actions 日志。需要恢复历史版本时，可在 main 上回退对应代码提交并重新发布。切换代码不会撤销数据库迁移。后续迁移须兼容上一版代码，涉及破坏性修改前先备份。
+Actions 在服务器完成切换后运行 [deploy/verify](verify)，校验公网版本、主页入口、画廊、三个项目的摘要和详情接口，并将独立页面的正文、返回和翻页链接与数据库接口对照。可在本地执行 `deploy/verify "$(git rev-parse HEAD)"` 复验。公网校验失败会标记工作流失败，此时服务器可能已完成切换。
+
+排错时在服务器执行 `journalctl -u profile-website-backend -n 60` 并检查 Actions 日志。需要恢复历史版本时，可在 main 上回退对应代码提交并重新发布。切换代码不会撤销数据库迁移。后续迁移须兼容上一版代码，涉及破坏性修改前先备份。

@@ -4,11 +4,13 @@ import argparse
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
+from pydantic import TypeAdapter
 
 from database import ROOT, config, connect
-from models import Homepage
+from models import Homepage, ProjectStory, Slug
 
 SEED = ROOT.parent / "shared" / "homepage.json"
+DETAIL_SEED = ROOT.parent / "shared" / "project-details.json"
 
 
 def seed(conn: psycopg.Connection, data: Homepage) -> None:
@@ -55,6 +57,46 @@ def seed(conn: psycopg.Connection, data: Homepage) -> None:
         )
 
 
+def seed_details(conn: psycopg.Connection) -> None:
+    stories = TypeAdapter(dict[Slug, ProjectStory]).validate_json(
+        DETAIL_SEED.read_bytes()
+    )
+    homepage = Homepage.model_validate_json(SEED.read_bytes())
+    missing = {project.slug for project in homepage.projects} - stories.keys()
+    if missing:
+        raise ValueError(f"缺少项目详情稿 {sorted(missing)}")
+
+    # Existing databases may have removed or added projects since 001.
+    with conn.cursor() as cur:
+        for row in conn.execute("SELECT slug FROM projects"):
+            slug = row["slug"]
+            if slug not in stories:
+                continue
+            story = stories[slug]
+            cur.execute(
+                """
+                INSERT INTO project_details (
+                    project_slug, period_label, question, intro, tools,
+                    secondary_value, secondary_label, decision, reason
+                ) VALUES (
+                    %(slug)s, %(date)s, %(question)s, %(intro)s, %(tools)s,
+                    %(second)s, %(secondLabel)s, %(decision)s, %(reason)s
+                )
+                """,
+                dict(story.model_dump(exclude={"process"}), slug=slug),
+            )
+            cur.executemany(
+                """
+                INSERT INTO project_process (project_slug, position, title, body)
+                VALUES (%s, %s, %s, %s)
+                """,
+                [
+                    (slug, i, step.title, step.body)
+                    for i, step in enumerate(story.process, 1)
+                ],
+            )
+
+
 def migrate(conn: psycopg.Connection) -> list[str]:
     applied = []
     with conn.transaction():
@@ -73,6 +115,8 @@ def migrate(conn: psycopg.Connection) -> list[str]:
             conn.execute(path.read_text(encoding="utf-8"))
             if path.stem == "001_homepage":
                 seed(conn, Homepage.model_validate_json(SEED.read_bytes()))
+            elif path.stem == "002_project_details":
+                seed_details(conn)
             conn.execute(
                 "INSERT INTO homepage_migrations (version) VALUES (%s)", (path.stem,)
             )
